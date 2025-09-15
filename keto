@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وصفات كيتو - خطة شهر كامل</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Amiri', serif;
+        }
+        
+        .keto-gradient {
+            background: linear-gradient(135deg, #6B7280 0%, #D4AF37 50%, #F3E8D0 100%);
+        }
+        
+        .meal-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .meal-card:hover {
+            transform: translateY(-5px);
+            border-color: #D4AF37;
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.2);
+        }
+        
+        .day-active {
+            background: linear-gradient(135deg, #6B7280, #D4AF37);
+            color: white;
+        }
+        
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        
+        .floating-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-green-50 to-yellow-50 min-h-screen">
+    <!-- Header -->
+    <header class="keto-gradient text-white py-8 px-4 text-center relative overflow-hidden">
+        <div class="absolute top-4 left-4 floating-icon text-4xl">🥑</div>
+        <div class="absolute top-4 right-4 floating-icon text-4xl" style="animation-delay: 1s;">🥩</div>
+        <div class="absolute bottom-4 left-8 floating-icon text-3xl" style="animation-delay: 2s;">🧀</div>
+        <div class="absolute bottom-4 right-8 floating-icon text-3xl" style="animation-delay: 0.5s;">🥜</div>
+        
+        <div class="max-w-4xl mx-auto relative z-10">
+            <div class="text-6xl mb-4">🐂</div>
+            <h1 class="title-font text-5xl md:text-6xl font-bold mb-4">وصفات كيتو</h1>
+            <p class="text-2xl md:text-3xl mb-2">خطة شهر كامل</p>
+            <p class="text-lg opacity-90">٣٠ يوم × ٣ وجبات = ٩٠ وصفة سهلة وسريعة</p>
+            
+            <!-- Progress Bar -->
+            <div class="mt-8 bg-white bg-opacity-20 rounded-full h-3 max-w-md mx-auto">
+                <div id="progressBar" class="progress-bar bg-yellow-400 h-3 rounded-full" style="width: 0%"></div>
+            </div>
+            <p class="mt-2 text-sm">التقدم: <span id="progressText">0/30 يوم</span></p>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="showSection('home')" class="nav-btn bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors">
+                    🏠 الرئيسية
+                </button>
+                <button onclick="showSection('meals')" class="nav-btn bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                    🍽️ الوجبات
+                </button>
+                <button onclick="showSection('tips')" class="nav-btn bg-yellow-600 text-white px-4 py-2 rounded-lg hover:bg-yellow-700 transition-colors">
+                    💡 النصائح
+                </button>
+                <button onclick="showSection('tracker')" class="nav-btn bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    📊 المتابعة
+                </button>
+                <button onclick="showSection('notes')" class="nav-btn bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                    📝 الملاحظات
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        
+        <!-- Home Section -->
+        <section id="homeSection" class="fade-in">
+            <div class="text-center mb-12">
+                <h2 class="title-font text-4xl font-bold text-gray-800 mb-4">مرحباً بك في رحلة الكيتو</h2>
+                <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+                    خطة غذائية متكاملة لمدة ٣٠ يوماً مع وصفات سهلة ولذيذة تساعدك على تحقيق أهدافك الصحية
+                </p>
+            </div>
+
+            <!-- Day Selector -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+                <h3 class="text-2xl font-bold text-gray-800 mb-6 text-center">اختر اليوم</h3>
+                <div class="grid grid-cols-5 md:grid-cols-10 gap-3">
+                    <script>
+                        for(let i = 1; i <= 30; i++) {
+                            document.write(`
+                                <button onclick="selectDay(${i})" 
+                                        class="day-btn w-12 h-12 rounded-full border-2 border-gray-300 hover:border-yellow-500 transition-all font-bold text-gray-700 hover:bg-yellow-50"
+                                        id="day${i}">
+                                    ${i}
+                                </button>
+                            `);
+                        }
+                    </script>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-4xl mb-3">🍳</div>
+                    <h3 class="text-xl font-bold text-gray-800">٣٠ فطور</h3>
+                    <p class="text-gray-600">وجبات إفطار صحية ومشبعة</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-4xl mb-3">🥗</div>
+                    <h3 class="text-xl font-bold text-gray-800">٣٠ غداء</h3>
+                    <p class="text-gray-600">وجبات غداء متنوعة ولذيذة</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 text-center">
+                    <div class="text-4xl mb-3">🥩</div>
+                    <h3 class="text-xl font-bold text-gray-800">٣٠ عشاء</h3>
+                    <p class="text-gray-600">وجبات عشاء خفيفة ومغذية</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Meals Section -->
+        <section id="mealsSection" class="hidden">
+            <div class="text-center mb-8">
+                <h2 class="title-font text-4xl font-bold text-gray-800 mb-4">وجبات اليوم <span id="currentDayTitle">1</span></h2>
+                <div class="flex justify-center gap-4 mb-6">
+                    <button onclick="previousDay()" class="bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition-colors">
+                        ← اليوم السابق
+                    </button>
+                    <button onclick="nextDay()" class="bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700 transition-colors">
+                        اليوم التالي →
+                    </button>
+                </div>
+            </div>
+
+            <div id="mealsContainer" class="space-y-8">
+                <!-- Meals will be loaded here -->
+            </div>
+        </section>
+
+        <!-- Tips Section -->
+        <section id="tipsSection" class="hidden">
+            <div class="text-center mb-8">
+                <h2 class="title-font text-4xl font-bold text-gray-800 mb-4">نصائح الكيتو</h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Allowed Foods -->
+                <div class="bg-white rounded-2xl shadow-xl p-6">
+                    <h3 class="text-2xl font-bold text-green-600 mb-6 flex items-center">
+                        ✅ الأطعمة المسموحة
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                            <span class="text-2xl">🥩</span>
+                            <span class="font-semibold">اللحوم والدواجن والأسماك</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                            <span class="text-2xl">🥑</span>
+                            <span class="font-semibold">الأفوكادو والزيوت الصحية</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                            <span class="text-2xl">🧀</span>
+                            <span class="font-semibold">الجبن ومنتجات الألبان</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                            <span class="text-2xl">🥬</span>
+                            <span class="font-semibold">الخضار الورقية الخضراء</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                            <span class="text-2xl">🥜</span>
+                            <span class="font-semibold">المكسرات والبذور</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-green-50 rounded-lg">
+                            <span class="text-2xl">🍳</span>
+                            <span class="font-semibold">البيض بجميع أشكاله</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Forbidden Foods -->
+                <div class="bg-white rounded-2xl shadow-xl p-6">
+                    <h3 class="text-2xl font-bold text-red-600 mb-6 flex items-center">
+                        ❌ الأطعمة الممنوعة
+                    </h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-3 p-3 bg-red-50 rounded-lg">
+                            <span class="text-2xl">🍞</span>
+                            <span class="font-semibold">الخبز والحبوب</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-red-50 rounded-lg">
+                            <span class="text-2xl">🍚</span>
+                            <span class="font-semibold">الأرز والمعكرونة</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-red-50 rounded-lg">
+                            <span class="text-2xl">🍎</span>
+                            <span class="font-semibold">الفواكه عالية السكر</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-red-50 rounded-lg">
+                            <span class="text-2xl">🥔</span>
+                            <span class="font-semibold">البطاطس والجذور النشوية</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-red-50 rounded-lg">
+                            <span class="text-2xl">🍭</span>
+                            <span class="font-semibold">السكر والحلويات</span>
+                        </div>
+                        <div class="flex items-center gap-3 p-3 bg-red-50 rounded-lg">
+                            <span class="text-2xl">🥤</span>
+                            <span class="font-semibold">المشروبات السكرية</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- General Tips -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mt-8">
+                <h3 class="text-2xl font-bold text-blue-600 mb-6">💡 نصائح عامة للنجاح</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-3">
+                        <p class="flex items-start gap-3">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>اشرب الكثير من الماء (٨-١٠ أكواب يومياً)</span>
+                        </p>
+                        <p class="flex items-start gap-3">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>تناول الملح الإضافي في البداية</span>
+                        </p>
+                        <p class="flex items-start gap-3">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>مارس الرياضة بانتظام</span>
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <p class="flex items-start gap-3">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>احسب الكربوهيدرات بدقة</span>
+                        </p>
+                        <p class="flex items-start gap-3">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>تناول الدهون الصحية</span>
+                        </p>
+                        <p class="flex items-start gap-3">
+                            <span class="text-blue-500 mt-1">•</span>
+                            <span>كن صبوراً مع النتائج</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tracker Section -->
+        <section id="trackerSection" class="hidden">
+            <div class="text-center mb-8">
+                <h2 class="title-font text-4xl font-bold text-gray-800 mb-4">متابعة التقدم</h2>
+                <p class="text-gray-600">ضع علامة ✓ على كل وجبة التزمت بها</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <div class="grid gap-6" id="trackerGrid">
+                    <!-- Tracker will be generated here -->
+                </div>
+            </div>
+
+            <div class="mt-8 text-center">
+                <button onclick="resetProgress()" class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition-colors">
+                    🔄 إعادة تعيين التقدم
+                </button>
+            </div>
+        </section>
+
+        <!-- Notes Section -->
+        <section id="notesSection" class="hidden">
+            <div class="text-center mb-8">
+                <h2 class="title-font text-4xl font-bold text-gray-800 mb-4">ملاحظاتي</h2>
+                <p class="text-gray-600">اكتب ملاحظاتك وتجاربك هنا</p>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <textarea 
+                    id="notesTextarea"
+                    placeholder="اكتب ملاحظاتك هنا... مثل: كيف شعرت اليوم؟ ما هي الوجبة المفضلة؟ أي تحديات واجهتها؟"
+                    class="w-full h-96 p-4 border-2 border-gray-200 rounded-lg focus:border-yellow-500 focus:outline-none resize-none text-lg"
+                ></textarea>
+                
+                <div class="mt-4 flex justify-between items-center">
+                    <button onclick="saveNotes()" class="bg-green-500 text-white px-6 py-2 rounded-lg hover:bg-green-600 transition-colors">
+                        💾 حفظ الملاحظات
+                    </button>
+                    <button onclick="clearNotes()" class="bg-red-500 text-white px-6 py-2 rounded-lg hover:bg-red-600 transition-colors">
+                        🗑️ مسح الكل
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Sample meal data
+        const mealsData = {
+            1: {
+                breakfast: {
+                    name: "عجة الأفوكادو والجبن",
+                    icon: "🍳",
+                    ingredients: ["٢ بيضة", "½ حبة أفوكادو", "٢ ملعقة جبن شيدر", "ملعقة زبدة", "ملح وفلفل"],
+                    steps: ["اخفقي البيض مع الملح والفلفل", "اقلي العجة بالزبدة", "أضيفي الجبن والأفوكادو المقطع", "اطوي العجة واتركيها تنضج"]
+                },
+                lunch: {
+                    name: "سلطة الدجاج بالأفوكادو",
+                    icon: "🥗",
+                    ingredients: ["١٠٠ جم دجاج مشوي", "½ حبة أفوكادو", "خس وجرجير", "٢ ملعقة زيت زيتون", "عصير ليمون"],
+                    steps: ["اقطعي الدجاج قطع صغيرة", "اخلطي الخضار في وعاء", "أضيفي الأفوكادو والدجاج", "تبلي بالزيت والليمون"]
+                },
+                dinner: {
+                    name: "سمك السلمون المشوي",
+                    icon: "🐟",
+                    ingredients: ["١٢٠ جم سلمون", "ملعقة زيت زيتون", "خضار مشكلة", "ملح وأعشاب"],
+                    steps: ["تبلي السمك بالملح والأعشاب", "اشوي السمك ٥ دقائق كل جهة", "اسلقي الخضار على البخار", "قدمي مع قطرات الليمون"]
+                }
+            },
+            2: {
+                breakfast: {
+                    name: "بيض مسلوق مع الأفوكادو",
+                    icon: "🥚",
+                    ingredients: ["٢ بيضة مسلوقة", "½ حبة أفوكادو", "رشة ملح", "فلفل أسود", "زيت زيتون"],
+                    steps: ["اسلقي البيض ٧ دقائق", "اهرسي الأفوكادو بالشوكة", "قطعي البيض أنصاف", "قدمي مع الأفوكادو المتبل"]
+                },
+                lunch: {
+                    name: "شوربة الخضار بالكريمة",
+                    icon: "🍲",
+                    ingredients: ["بروكلي وقرنبيط", "كريمة طبخ", "مرق دجاج", "زبدة", "جبن بارميزان"],
+                    steps: ["اسلقي الخضار في المرق", "اخلطي في الخلاط", "أضيفي الكريمة والجبن", "قدمي ساخنة"]
+                },
+                dinner: {
+                    name: "كفتة اللحم بالجبن",
+                    icon: "🥩",
+                    ingredients: ["١٥٠ جم لحم مفروم", "جبن موزاريلا", "بصل مفروم", "بقدونس", "بهارات"],
+                    steps: ["اخلطي اللحم مع البصل والبهارات", "شكلي كرات واحشيها بالجبن", "اقلي في المقلاة", "قدمي مع السلطة الخضراء"]
+                }
+            }
+            // يمكن إضافة باقي الأيام هنا...
+        };
+
+        let currentDay = 1;
+        let completedMeals = JSON.parse(localStorage.getItem('ketoProgress')) || {};
+
+        // Initialize the app
+        function init() {
+            loadNotes();
+            updateProgress();
+            generateTracker();
+            showSection('home');
+            selectDay(1);
+        }
+
+        // Navigation functions
+        function showSection(section) {
+            // Hide all sections
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            
+            // Show selected section
+            document.getElementById(section + 'Section').classList.remove('hidden');
+            document.getElementById(section + 'Section').classList.add('fade-in');
+            
+            // Update nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-gray-800');
+                btn.classList.add('bg-gray-600');
+            });
+            
+            if (section === 'meals') {
+                loadMealsForDay(currentDay);
+            }
+        }
+
+        // Day selection
+        function selectDay(day) {
+            currentDay = day;
+            
+            // Update day buttons
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.classList.remove('day-active');
+            });
+            document.getElementById('day' + day).classList.add('day-active');
+            
+            // Show meals section
+            showSection('meals');
+            loadMealsForDay(day);
+        }
+
+        function nextDay() {
+            if (currentDay < 30) {
+                selectDay(currentDay + 1);
+            }
+        }
+
+        function previousDay() {
+            if (currentDay > 1) {
+                selectDay(currentDay - 1);
+            }
+        }
+
+        // Load meals for specific day
+        function loadMealsForDay(day) {
+            document.getElementById('currentDayTitle').textContent = day;
+            
+            const meals = mealsData[day] || generateDefaultMeals(day);
+            const container = document.getElementById('mealsContainer');
+            
+            container.innerHTML = `
+                <div class="meal-card bg-white rounded-2xl shadow-xl p-6 hover:shadow-2xl transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-4xl">${meals.breakfast.icon}</span>
+                        <h3 class="text-2xl font-bold text-gray-800">الفطور: ${meals.breakfast.name}</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-bold text-lg mb-3 text-green-600">المكونات:</h4>
+                            <ul class="space-y-2">
+                                ${meals.breakfast.ingredients.map(ing => `<li class="flex items-center gap-2"><span class="text-green-500">•</span>${ing}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-3 text-blue-600">طريقة التحضير:</h4>
+                            <ol class="space-y-2">
+                                ${meals.breakfast.steps.map((step, i) => `<li class="flex gap-2"><span class="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">${i+1}</span>${step}</li>`).join('')}
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="meal-card bg-white rounded-2xl shadow-xl p-6 hover:shadow-2xl transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-4xl">${meals.lunch.icon}</span>
+                        <h3 class="text-2xl font-bold text-gray-800">الغداء: ${meals.lunch.name}</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-bold text-lg mb-3 text-green-600">المكونات:</h4>
+                            <ul class="space-y-2">
+                                ${meals.lunch.ingredients.map(ing => `<li class="flex items-center gap-2"><span class="text-green-500">•</span>${ing}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-3 text-blue-600">طريقة التحضير:</h4>
+                            <ol class="space-y-2">
+                                ${meals.lunch.steps.map((step, i) => `<li class="flex gap-2"><span class="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">${i+1}</span>${step}</li>`).join('')}
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="meal-card bg-white rounded-2xl shadow-xl p-6 hover:shadow-2xl transition-all">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-4xl">${meals.dinner.icon}</span>
+                        <h3 class="text-2xl font-bold text-gray-800">العشاء: ${meals.dinner.name}</h3>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div>
+                            <h4 class="font-bold text-lg mb-3 text-green-600">المكونات:</h4>
+                            <ul class="space-y-2">
+                                ${meals.dinner.ingredients.map(ing => `<li class="flex items-center gap-2"><span class="text-green-500">•</span>${ing}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-lg mb-3 text-blue-600">طريقة التحضير:</h4>
+                            <ol class="space-y-2">
+                                ${meals.dinner.steps.map((step, i) => `<li class="flex gap-2"><span class="bg-blue-100 text-blue-600 rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold">${i+1}</span>${step}</li>`).join('')}
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate default meals for days without specific data
+        function generateDefaultMeals(day) {
+            const breakfasts = [
+                {name: "بيض مقلي بالزبدة", icon: "🍳", ingredients: ["٢ بيضة", "ملعقة زبدة", "ملح وفلفل"], steps: ["اقلي البيض بالزبدة", "تبلي بالملح والفلفل", "قدمي ساخناً"]},
+                {name: "جبن مع الخيار", icon: "🧀", ingredients: ["٥٠ جم جبن أبيض", "خيار مقطع", "زيت زيتون"], steps: ["قطعي الجبن مكعبات", "أضيفي الخيار", "رشي زيت الزيتون"]},
+                {name: "أفوكادو بالليمون", icon: "🥑", ingredients: ["حبة أفوكادو", "عصير ليمون", "ملح", "فلفل أحمر"], steps: ["اهرسي الأفوكادو", "أضيفي الليمون والتوابل", "قدمي مع الخبز الكيتو"]}
+            ];
+            
+            const lunches = [
+                {name: "سلطة التونة", icon: "🥗", ingredients: ["علبة تونة", "خس وطماطم", "زيت زيتون", "خل"], steps: ["اخلطي التونة مع الخضار", "تبلي بالزيت والخل", "قدمي باردة"]},
+                {name: "دجاج مشوي", icon: "🍗", ingredients: ["قطعة دجاج", "بهارات", "زيت", "خضار"], steps: ["تبلي الدجاج", "اشوي في الفرن", "قدمي مع الخضار"]},
+                {name: "شوربة الخضار", icon: "🍲", ingredients: ["خضار مشكلة", "مرق", "كريمة", "أعشاب"], steps: ["اسلقي الخضار", "اخلطي في الخلاط", "أضيفي الكريمة"]}
+            ];
+            
+            const dinners = [
+                {name: "سمك مشوي", icon: "🐟", ingredients: ["قطعة سمك", "ليمون", "أعشاب", "زيت"], steps: ["تبلي السمك", "اشوي ٥ دقائق كل جهة", "قدمي مع الليمون"]},
+                {name: "لحم بالخضار", icon: "🥩", ingredients: ["لحم مقطع", "خضار", "بصل", "طماطم"], steps: ["اقلي اللحم", "أضيفي الخضار", "اتركي ينضج"]},
+                {name: "عجة الخضار", icon: "🍳", ingredients: ["بيض", "خضار مقطعة", "جبن", "زيت"], steps: ["اخفقي البيض", "أضيفي الخضار", "اقلي واتركي تنضج"]}
+            ];
+            
+            return {
+                breakfast: breakfasts[day % breakfasts.length],
+                lunch: lunches[day % lunches.length],
+                dinner: dinners[day % dinners.length]
+            };
+        }
+
+        // Progress tracking
+        function generateTracker() {
+            const container = document.getElementById('trackerGrid');
+            let html = '';
+            
+            for (let week = 1; week <= 5; week++) {
+                html += `<div class="bg-gray-50 rounded-xl p-4">`;
+                html += `<h3 class="text-xl font-bold mb-4 text-center">الأسبوع ${week}</h3>`;
+                html += `<div class="grid grid-cols-7 gap-2">`;
+                
+                for (let day = (week-1)*7 + 1; day <= Math.min(week*7, 30); day++) {
+                    html += `
+                        <div class="bg-white rounded-lg p-3 text-center">
+                            <div class="font-bold mb-2">يوم ${day}</div>
+                            <div class="space-y-1">
+                                <label class="flex items-center justify-center gap-1 cursor-pointer">
+                                    <input type="checkbox" onchange="updateMealProgress(${day}, 'breakfast')" ${completedMeals[day]?.breakfast ? 'checked' : ''}>
+                                    <span class="text-sm">🍳</span>
+                                </label>
+                                <label class="flex items-center justify-center gap-1 cursor-pointer">
+                                    <input type="checkbox" onchange="updateMealProgress(${day}, 'lunch')" ${completedMeals[day]?.lunch ? 'checked' : ''}>
+                                    <span class="text-sm">🥗</span>
+                                </label>
+                                <label class="flex items-center justify-center gap-1 cursor-pointer">
+                                    <input type="checkbox" onchange="updateMealProgress(${day}, 'dinner')" ${completedMeals[day]?.dinner ? 'checked' : ''}>
+                                    <span class="text-sm">🥩</span>
+                                </label>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                html += `</div></div>`;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function updateMealProgress(day, meal) {
+            if (!completedMeals[day]) {
+                completedMeals[day] = {};
+            }
+            
+            completedMeals[day][meal] = event.target.checked;
+            localStorage.setItem('ketoProgress', JSON.stringify(completedMeals));
+            updateProgress();
+        }
+
+        function updateProgress() {
+            let totalCompleted = 0;
+            let totalMeals = 90; // 30 days × 3 meals
+            
+            for (let day = 1; day <= 30; day++) {
+                if (completedMeals[day]) {
+                    if (completedMeals[day].breakfast) totalCompleted++;
+                    if (completedMeals[day].lunch) totalCompleted++;
+                    if (completedMeals[day].dinner) totalCompleted++;
+                }
+            }
+            
+            const percentage = (totalCompleted / totalMeals) * 100;
+            const completedDays = Math.floor(totalCompleted / 3);
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = `${completedDays}/30 يوم`;
+        }
+
+        function resetProgress() {
+            if (confirm('هل أنت متأكد من إعادة تعيين كل التقدم؟')) {
+                completedMeals = {};
+                localStorage.removeItem('ketoProgress');
+                generateTracker();
+                updateProgress();
+            }
+        }
+
+        // Notes functions
+        function saveNotes() {
+            const notes = document.getElementById('notesTextarea').value;
+            localStorage.setItem('ketoNotes', notes);
+            alert('تم حفظ الملاحظات بنجاح! 💾');
+        }
+
+        function loadNotes() {
+            const notes = localStorage.getItem('ketoNotes') || '';
+            document.getElementById('notesTextarea').value = notes;
+        }
+
+        function clearNotes() {
+            if (confirm('هل أنت متأكد من مسح جميع الملاحظات؟')) {
+                document.getElementById('notesTextarea').value = '';
+                localStorage.removeItem('ketoNotes');
+            }
+        }
+
+        // Initialize app when page loads
+        window.onload = init;
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97f6de0f97e258e9',t:'MTc1NzkyNjEzMS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
